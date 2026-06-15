@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { SignedIn, SignedOut, SignInButton, UserButton } from "@clerk/nextjs";
 import { BarChart3, BriefcaseBusiness, FileSearch, LayoutDashboard, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -11,7 +10,7 @@ const navItems = [
   { href: "/profile", label: "Profile", icon: UserRound }
 ];
 
-export function AppShell({ children, hasClerk }: { children: React.ReactNode; hasClerk: boolean }) {
+export function AppShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-screen">
       <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur">
@@ -29,22 +28,9 @@ export function AppShell({ children, hasClerk }: { children: React.ReactNode; ha
               </Button>
             ))}
           </nav>
-          <div className="flex items-center gap-3">
-            {hasClerk ? (
-              <>
-                <SignedOut>
-                  <SignInButton mode="modal">
-                    <Button size="sm">Sign in</Button>
-                  </SignInButton>
-                </SignedOut>
-                <SignedIn>
-                  <UserButton />
-                </SignedIn>
-              </>
-            ) : (
-              <Button size="sm" disabled>Sign in</Button>
-            )}
-          </div>
+          <Button asChild size="sm">
+            <Link href="/analyze">Start</Link>
+          </Button>
         </div>
       </header>
       <main>{children}</main>

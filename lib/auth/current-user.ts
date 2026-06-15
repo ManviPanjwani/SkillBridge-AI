@@ -1,7 +1,25 @@
 import { auth, currentUser } from "@clerk/nextjs/server";
 import { prisma } from "@/lib/db/prisma";
 
+const demoUser = {
+  clerkUserId: "local_demo_user",
+  email: "demo@skillbridge.local",
+  name: "Demo User"
+};
+
+function hasClerkConfig() {
+  return Boolean(process.env.NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY && process.env.CLERK_SECRET_KEY);
+}
+
 export async function getOrCreateCurrentUser() {
+  if (!hasClerkConfig()) {
+    return prisma.user.upsert({
+      where: { clerkUserId: demoUser.clerkUserId },
+      update: demoUser,
+      create: demoUser
+    });
+  }
+
   const { userId } = await auth();
   if (!userId) {
     return null;
