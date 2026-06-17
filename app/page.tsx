@@ -25,6 +25,9 @@ export default function HomePage() {
             <Button asChild variant="outline">
               <Link href="/dashboard">View dashboard</Link>
             </Button>
+            <Button asChild variant="secondary">
+              <Link href="/demo">Try demo</Link>
+            </Button>
           </div>
         </div>
         <div className="grid gap-3">
