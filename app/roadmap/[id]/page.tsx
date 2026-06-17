@@ -1,4 +1,5 @@
 import { RoadmapGenerator } from "@/components/analysis/roadmap-generator";
+import { RoadmapChecklist } from "@/components/analysis/roadmap-checklist";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getOrCreateCurrentUser } from "@/lib/auth/current-user";
@@ -51,27 +52,7 @@ export default async function RoadmapPage({ params }: { params: Promise<{ id: st
       {!roadmap ? <RoadmapGenerator projectId={project.id} /> : null}
 
       {weeks.length ? (
-        <div className="grid gap-4 md:grid-cols-2">
-          {weeks.map((week) => (
-            <Card key={week.week}>
-              <CardHeader><CardTitle>Week {week.week}: {week.objective}</CardTitle></CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <p className="mb-2 text-sm font-medium">Tasks</p>
-                  <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-                    {week.tasks.map((task) => <li key={task}>{task}</li>)}
-                  </ul>
-                </div>
-                <div>
-                  <p className="mb-2 text-sm font-medium">Deliverables</p>
-                  <ul className="list-disc space-y-1 pl-5 text-sm text-muted-foreground">
-                    {week.deliverables.map((item) => <li key={item}>{item}</li>)}
-                  </ul>
-                </div>
-              </CardContent>
-            </Card>
-          ))}
-        </div>
+        <RoadmapChecklist storageKey={`skillbridge-roadmap-${project.id}`} weeks={weeks} />
       ) : null}
 
       {bullets ? (
