@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { BarChart3, BriefcaseBusiness, FileSearch, LayoutDashboard, UserRound } from "lucide-react";
+import { BarChart3, BriefcaseBusiness, CheckCircle2, FileSearch, LayoutDashboard, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/analyze", label: "Analyze", icon: FileSearch },
+  { href: "/demo", label: "Demo", icon: CheckCircle2 },
   { href: "/results", label: "Results", icon: BarChart3 },
   { href: "/projects", label: "Projects", icon: BriefcaseBusiness },
   { href: "/profile", label: "Profile", icon: UserRound }
