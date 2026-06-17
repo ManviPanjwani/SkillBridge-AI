@@ -1,7 +1,4 @@
-import Link from "next/link";
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { ProjectBoard, type ProjectBoardItem } from "@/components/analysis/project-board";
 import { getOrCreateCurrentUser } from "@/lib/auth/current-user";
 import { prisma } from "@/lib/db/prisma";
 
@@ -17,32 +14,27 @@ export default async function ProjectsPage() {
       })
     : [];
 
+  const projectItems: ProjectBoardItem[] = projects.map((project) => ({
+    id: project.id,
+    title: project.title,
+    description: project.description,
+    whyItHelps: project.whyItHelps,
+    difficulty: project.difficulty,
+    estimatedDuration: project.estimatedDuration,
+    resumeImpactScore: project.resumeImpactScore,
+    marketRelevanceScore: project.marketRelevanceScore,
+    suggestedTechStack: project.suggestedTechStack as string[],
+    architectureOverview: project.architectureOverview,
+    skillAnalysisId: project.skillAnalysisId,
+    targetRole: project.skillAnalysis.jobDescription.title
+  }));
+
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
       <h1 className="text-2xl font-semibold">Generated projects</h1>
-      <div className="mt-6 grid gap-4 lg:grid-cols-2">
-        {projects.map((project) => (
-          <Card key={project.id}>
-            <CardHeader>
-              <CardTitle>{project.title}</CardTitle>
-              <p className="text-sm text-muted-foreground">For {project.skillAnalysis.jobDescription.title}</p>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-sm leading-6 text-muted-foreground">{project.whyItHelps}</p>
-              <div className="flex flex-wrap gap-2">
-                {(project.suggestedTechStack as string[]).map((tech) => <Badge key={tech}>{tech}</Badge>)}
-              </div>
-              <div className="flex flex-wrap gap-3">
-                <Button asChild>
-                  <Link href={`/roadmap/${project.id}`}>Open roadmap</Link>
-                </Button>
-                <Button asChild variant="outline">
-                  <Link href={`/results?analysisId=${project.skillAnalysisId}`}>Gap analysis</Link>
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
+      <p className="mt-2 text-sm text-muted-foreground">Filter, sort, and expand recommendations before choosing a roadmap.</p>
+      <div className="mt-6">
+        <ProjectBoard projects={projectItems} />
       </div>
     </div>
   );

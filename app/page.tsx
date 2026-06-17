@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ArrowRight, CheckCircle2, FileText, GitBranch, Sparkles } from "lucide-react";
+import { FitSimulator } from "@/components/analysis/fit-simulator";
 import { Button } from "@/components/ui/button";
 
 export default function HomePage() {
@@ -27,6 +28,7 @@ export default function HomePage() {
           </div>
         </div>
         <div className="grid gap-3">
+          <FitSimulator />
           {[
             { icon: FileText, title: "Resume parsing", text: "Extracts skills, experience, projects, education, and certifications." },
             { icon: CheckCircle2, title: "Job matching", text: "Compares required skills, responsibilities, seniority, and domain signals." },
