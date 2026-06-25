@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ScoreCard } from "@/components/analysis/score-card";
+import { SkillMatrix } from "@/components/analysis/skill-matrix";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getOrCreateCurrentUser } from "@/lib/auth/current-user";
@@ -39,6 +40,13 @@ export default async function ResultsPage({ searchParams }: { searchParams: Prom
         <div className="lg:col-span-3"><ScoreCard title="Already have" items={analysis.alreadyHave as string[]} /></div>
         <div className="lg:col-span-2"><ScoreCard title="Missing" items={analysis.missing as string[]} /></div>
         <div className="lg:col-span-3"><ScoreCard title="Partially covered" items={analysis.partiallyCovered as string[]} /></div>
+      </div>
+      <div className="mt-6">
+        <SkillMatrix
+          alreadyHave={analysis.alreadyHave as string[]}
+          partiallyCovered={analysis.partiallyCovered as string[]}
+          missing={analysis.missing as string[]}
+        />
       </div>
       <div className="mt-8 grid gap-4 lg:grid-cols-2">
         {analysis.projects.map((project) => (
