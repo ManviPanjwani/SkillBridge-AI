@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ChevronDown, Search } from "lucide-react";
+import { ChevronDown, GitCompare, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -32,6 +32,7 @@ export function ProjectBoard({ projects }: { projects: ProjectBoardItem[] }) {
   const [difficulty, setDifficulty] = useState<DifficultyFilter>("ALL");
   const [sortMode, setSortMode] = useState<SortMode>("market");
   const [expandedId, setExpandedId] = useState<string | null>(projects[0]?.id ?? null);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
 
   const filteredProjects = useMemo(() => {
     return projects
@@ -52,6 +53,19 @@ export function ProjectBoard({ projects }: { projects: ProjectBoardItem[] }) {
         return b.marketRelevanceScore - a.marketRelevanceScore;
       });
   }, [difficulty, projects, query, sortMode]);
+
+  const comparedProjects = useMemo(
+    () => projects.filter((project) => compareIds.includes(project.id)),
+    [compareIds, projects]
+  );
+
+  function toggleCompare(projectId: string) {
+    setCompareIds((current) => {
+      if (current.includes(projectId)) return current.filter((id) => id !== projectId);
+      if (current.length >= 3) return [...current.slice(1), projectId];
+      return [...current, projectId];
+    });
+  }
 
   return (
     <div className="space-y-5">
@@ -89,9 +103,46 @@ export function ProjectBoard({ projects }: { projects: ProjectBoardItem[] }) {
         </select>
       </div>
 
+      {comparedProjects.length ? (
+        <div className="rounded-lg border bg-card p-4">
+          <div className="mb-3 flex items-center justify-between gap-4">
+            <div className="flex items-center gap-2">
+              <GitCompare className="h-4 w-4 text-primary" />
+              <p className="font-medium">Project comparison</p>
+            </div>
+            <Button type="button" size="sm" variant="ghost" onClick={() => setCompareIds([])}>Clear</Button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[680px] border-collapse text-sm">
+              <thead>
+                <tr className="border-b text-left">
+                  <th className="py-2 pr-3 font-medium">Project</th>
+                  <th className="py-2 pr-3 font-medium">Impact</th>
+                  <th className="py-2 pr-3 font-medium">Market</th>
+                  <th className="py-2 pr-3 font-medium">Difficulty</th>
+                  <th className="py-2 pr-3 font-medium">Stack</th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparedProjects.map((project) => (
+                  <tr key={project.id} className="border-b last:border-0">
+                    <td className="py-3 pr-3 font-medium">{project.title}</td>
+                    <td className="py-3 pr-3 text-primary">{project.resumeImpactScore}</td>
+                    <td className="py-3 pr-3 text-primary">{project.marketRelevanceScore}</td>
+                    <td className="py-3 pr-3">{project.difficulty.toLowerCase()}</td>
+                    <td className="py-3 pr-3 text-muted-foreground">{project.suggestedTechStack.slice(0, 4).join(", ")}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ) : null}
+
       <div className="grid gap-4 lg:grid-cols-2">
         {filteredProjects.map((project) => {
           const isExpanded = expandedId === project.id;
+          const isCompared = compareIds.includes(project.id);
           return (
             <Card key={project.id} className={cn(isExpanded && "border-primary")}>
               <CardHeader>
@@ -136,6 +187,10 @@ export function ProjectBoard({ projects }: { projects: ProjectBoardItem[] }) {
                   </div>
                 ) : null}
                 <div className="flex flex-wrap gap-3">
+                  <Button type="button" variant={isCompared ? "default" : "outline"} onClick={() => toggleCompare(project.id)}>
+                    <GitCompare className="h-4 w-4" />
+                    {isCompared ? "Comparing" : "Compare"}
+                  </Button>
                   <Button asChild>
                     <Link href={`/roadmap/${project.id}`}>Open roadmap</Link>
                   </Button>
