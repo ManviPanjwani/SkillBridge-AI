@@ -1,6 +1,8 @@
 import Link from "next/link";
 import { ArrowRight, BriefcaseBusiness, CheckCircle2, FileText } from "lucide-react";
+import { PortfolioExport } from "@/components/analysis/portfolio-export";
 import { RoadmapChecklist } from "@/components/analysis/roadmap-checklist";
+import { SkillMatrix } from "@/components/analysis/skill-matrix";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -17,12 +19,20 @@ export default function DemoPage() {
             Explore a complete resume-to-project workflow without Clerk, OpenAI, or a database connection.
           </p>
         </div>
-        <Button asChild>
-          <Link href="/analyze">
-            Use my own data
-            <ArrowRight className="h-4 w-4" />
-          </Link>
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <PortfolioExport
+            title="SkillBridge AI Portfolio Brief"
+            summary={demoAnalysis.summary}
+            projects={demoProjects}
+            bullets={demoBullets}
+          />
+          <Button asChild>
+            <Link href="/analyze">
+              Use my own data
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </Button>
+        </div>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
@@ -96,6 +106,14 @@ export default function DemoPage() {
             </CardContent>
           </Card>
         ))}
+      </div>
+
+      <div className="mt-6">
+        <SkillMatrix
+          alreadyHave={demoAnalysis.alreadyHave}
+          partiallyCovered={demoAnalysis.partiallyCovered}
+          missing={demoAnalysis.missing}
+        />
       </div>
 
       <section className="mt-8">
