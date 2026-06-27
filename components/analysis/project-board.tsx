@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ChevronDown, GitCompare, Search } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
@@ -26,6 +26,14 @@ export type ProjectBoardItem = {
 
 type DifficultyFilter = "ALL" | ProjectBoardItem["difficulty"];
 type SortMode = "market" | "resume" | "duration";
+type ProjectStatus = "PLANNED" | "BUILDING" | "COMPLETED";
+
+const PROJECT_STATUS_KEY = "skillbridge-project-statuses";
+const statusOptions: { value: ProjectStatus; label: string }[] = [
+  { value: "PLANNED", label: "Planned" },
+  { value: "BUILDING", label: "Building" },
+  { value: "COMPLETED", label: "Completed" }
+];
 
 export function ProjectBoard({ projects }: { projects: ProjectBoardItem[] }) {
   const [query, setQuery] = useState("");
@@ -33,6 +41,29 @@ export function ProjectBoard({ projects }: { projects: ProjectBoardItem[] }) {
   const [sortMode, setSortMode] = useState<SortMode>("market");
   const [expandedId, setExpandedId] = useState<string | null>(projects[0]?.id ?? null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [statusFilter, setStatusFilter] = useState<"ALL" | ProjectStatus>("ALL");
+  const [statuses, setStatuses] = useState<Record<string, ProjectStatus>>({});
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(PROJECT_STATUS_KEY);
+      if (saved) setStatuses(JSON.parse(saved) as Record<string, ProjectStatus>);
+    } catch {
+      window.localStorage.removeItem(PROJECT_STATUS_KEY);
+    }
+  }, []);
+
+  const completedCount = projects.filter((project) => statuses[project.id] === "COMPLETED").length;
+  const activeCount = projects.filter((project) => statuses[project.id] === "BUILDING").length;
+
+  function updateStatus(projectId: string, status: ProjectStatus) {
+    setStatuses((current) => {
+      const next = { ...current, [projectId]: status };
+      window.localStorage.setItem(PROJECT_STATUS_KEY, JSON.stringify(next));
+      window.dispatchEvent(new CustomEvent("skillbridge-project-status-change"));
+      return next;
+    });
+  }
 
   const filteredProjects = useMemo(() => {
     return projects
@@ -47,12 +78,13 @@ export function ProjectBoard({ projects }: { projects: ProjectBoardItem[] }) {
         return haystack.includes(query.toLowerCase());
       })
       .filter((project) => difficulty === "ALL" || project.difficulty === difficulty)
+      .filter((project) => statusFilter === "ALL" || (statuses[project.id] ?? "PLANNED") === statusFilter)
       .sort((a, b) => {
         if (sortMode === "resume") return b.resumeImpactScore - a.resumeImpactScore;
         if (sortMode === "duration") return a.estimatedDuration.localeCompare(b.estimatedDuration);
         return b.marketRelevanceScore - a.marketRelevanceScore;
       });
-  }, [difficulty, projects, query, sortMode]);
+  }, [difficulty, projects, query, sortMode, statusFilter, statuses]);
 
   const comparedProjects = useMemo(
     () => projects.filter((project) => compareIds.includes(project.id)),
@@ -69,6 +101,21 @@ export function ProjectBoard({ projects }: { projects: ProjectBoardItem[] }) {
 
   return (
     <div className="space-y-5">
+      <div className="grid gap-4 rounded-lg border bg-card p-4 sm:grid-cols-[1fr_auto] sm:items-center">
+        <div>
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span className="font-medium">Portfolio progress</span>
+            <span className="text-muted-foreground">{completedCount} of {projects.length} completed</span>
+          </div>
+          <div className="mt-2 h-2 overflow-hidden rounded-full bg-muted">
+            <div
+              className="h-full bg-primary transition-all"
+              style={{ width: `${projects.length ? (completedCount / projects.length) * 100 : 0}%` }}
+            />
+          </div>
+        </div>
+        <p className="text-sm text-muted-foreground">{activeCount} currently building</p>
+      </div>
       <div className="grid gap-3 rounded-lg border bg-card p-4 md:grid-cols-[1fr_auto_auto]">
         <label className="relative block">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -100,6 +147,15 @@ export function ProjectBoard({ projects }: { projects: ProjectBoardItem[] }) {
           <option value="market">Market relevance</option>
           <option value="resume">Resume impact</option>
           <option value="duration">Duration</option>
+        </select>
+        <select
+          value={statusFilter}
+          onChange={(event) => setStatusFilter(event.target.value as "ALL" | ProjectStatus)}
+          className="h-10 rounded-md border bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring md:col-start-3"
+          aria-label="Filter projects by status"
+        >
+          <option value="ALL">All statuses</option>
+          {statusOptions.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
         </select>
       </div>
 
@@ -162,6 +218,25 @@ export function ProjectBoard({ projects }: { projects: ProjectBoardItem[] }) {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
+                <div className="grid grid-cols-3 rounded-md border p-1" aria-label={`Status for ${project.title}`}>
+                  {statusOptions.map((option) => {
+                    const isActive = (statuses[project.id] ?? "PLANNED") === option.value;
+                    return (
+                      <button
+                        key={option.value}
+                        type="button"
+                        onClick={() => updateStatus(project.id, option.value)}
+                        className={cn(
+                          "min-h-8 rounded px-2 text-xs font-medium transition-colors",
+                          isActive ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"
+                        )}
+                        aria-pressed={isActive}
+                      >
+                        {option.label}
+                      </button>
+                    );
+                  })}
+                </div>
                 <p className="text-sm leading-6 text-muted-foreground">{project.whyItHelps}</p>
                 <div className="grid grid-cols-3 gap-2 text-sm">
                   <div className="rounded-md border p-2">
